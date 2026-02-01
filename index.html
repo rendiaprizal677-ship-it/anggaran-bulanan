@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anggaran Bulanan - Offline</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background: linear-gradient(135deg, #96ea66 0%, #66bcea 100%); 
+            min-height: 100vh; 
+            color: #fff; 
+            font-family: 'Arial', sans-serif; 
+            animation: gradientShift 10s ease infinite; 
+        }
+        @keyframes gradientShift { 
+            0% { background-position: 0% 50%; } 
+            50% { background-position: 100% 50%; } 
+            100% { background-position: 0% 50%; } 
+        }
+        .container { max-width: 500px; margin: 20px auto; }
+        .card { 
+            border-radius: 15px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2); 
+            background: rgba(255, 255, 255, 0.9); 
+            color: #333; 
+            backdrop-filter: blur(10px); 
+        }
+        .total { font-size: 18px; font-weight: bold; }
+        .net { color: #28a745; }
+        .net.negative { color: #dc3545; }
+        ul { max-height: 250px; overflow-y: auto; }
+        .btn-custom { border-radius: 25px; }
+        h1 { text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .category-total { font-size: 14px; font-weight: bold; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4"><i class="fas fa-calculator"></i> Anggaran Bulanan</h1>
+        
+        <!-- Toggle Mata Uang -->
+        <div class="d-flex justify-content-center mb-3">
+            <div class="btn-group" role="group">
+                <input type="radio" class="btn-check" name="currency" id="idr" autocomplete="off" checked>
+                <label class="btn btn-outline-light" for="idr">Rupiah (IDR)</label>
+                <input type="radio" class="btn-check" name="currency" id="thb" autocomplete="off">
+                <label class="btn btn-outline-light" for="thb">Baht (THB)</label>
+            </div>
+        </div>
+        
+        <!-- Totals -->
+        <div class="row mb-4">
+            <div class="col-4">
+                <div class="card text-center p-2">
+                    <div class="total text-success">Pemasukan: <span id="incomeTotal">0</span></div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card text-center p-2">
+                    <div class="total text-danger">Pengeluaran: <span id="expenseTotal">0</span></div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card text-center p-2">
+                    <div class="total net">Net: <span id="netTotal">0</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <ul class="nav nav-tabs" id="budgetTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="income-tab" data-bs-toggle="tab" data-bs-target="#income" type="button" role="tab">Pemasukan</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="expense-tab" data-bs-toggle="tab" data-bs-target="#expense" type="button" role="tab">Pengeluaran</button>
+            </li>
+        </ul>
+        <div class="tab-content" id="budgetTabContent">
+            <!-- Income Tab -->
+            <div class="tab-pane fade show active" id="income" role="tabpanel">
+                <div class="card mt-3 p-3">
+                    <h5>Tambah Pemasukan</h5>
+                    <form id="incomeForm">
+                        <input type="text" id="incomeDesc" class="form-control mb-2" placeholder="Deskripsi" required>
+                        <input type="number" id="incomeAmount" class="form-control mb-2" placeholder="Jumlah (tanpa titik/koma)" required>
+                        <select id="incomeCategory" class="form-select mb-2">
+                            <option value="Gaji">Gaji</option>
+                            <option value="Bonus">Bonus</option>
+                            <option value="Investasi">Investasi</option>
+                            <option value="Lain">Lain</option>
+                        </select>
+                        <button type="submit" class="btn btn-success btn-custom w-100">Tambah</button>
+                    </form>
+                    <ul id="incomeList" class="list-group mt-3"></ul>
+                    <div id="incomeCategoryTotal" class="category-total"></div>
+                </div>
+            </div>
+            <!-- Expense Tab -->
+            <div class="tab-pane fade" id="expense" role="tabpanel">
+                <div class="card mt-3 p-3">
+                    <h5>Tambah Pengeluaran</h5>
+                    <form id="expenseForm">
+                        <input type="text" id="expenseDesc" class="form-control mb-2" placeholder="Deskripsi" required>
+                        <input type="number" id="expenseAmount" class="form-control mb-2" placeholder="Jumlah (tanpa titik/koma)" required>
+                        <select id="expenseCategory" class="form-select mb-2">
+                            <option value="Makanan">Makanan</option>
+                            <option value="Transportasi">Transportasi</option>
+                            <option value="Belanja">Belanja</option>
+                            <option value="Hiburan">Hiburan</option>
+                            <option value="Uang Jajan Rendi">Uang Jajan Rendi</option>
+                            <option value="Uang Jajan Dhea">Uang Jajan Dhea</option>
+                            <option value="Lain">Lain</option>
+                        </select>
+                        <button type="submit" class="btn btn-danger btn-custom w-100">Tambah</button>
+                    </form>
+                    <ul id="expenseList" class="list-group mt-3"></ul>
+                    <div id="expenseCategoryTotal" class="category-total"></div>
+                </div>
+            </div>
+        </div>
+        
+        <button class="btn btn-warning btn-custom w-100 mt-3" onclick="resetBudget()">Reset Bulan Ini</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let incomes = JSON.parse(localStorage.getItem('incomes')) || [];
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+        const currentMonth = new Date().getMonth();
+        const exchangeRate = 544; // 1 THB = 544 IDR
+
+        function generateID() { return '_' + Math.random().toString(36).substr(2, 9); }
+
+        function getCurrency() {
+            return document.getElementById('idr').checked ? 'IDR' : 'THB';
+        }
+
+        function convertAmount(amount, fromCurrency, toCurrency) {
+            if (fromCurrency === toCurrency) return amount;
+            if (fromCurrency === 'THB' && toCurrency === 'IDR') return amount * exchangeRate;
+            if (fromCurrency === 'IDR' && toCurrency === 'THB') return Math.round(amount / exchangeRate);
+            return amount;
+        }
+
+        function formatAmount(amount, currency) {
+            const sign = amount < 0 ? '-' : '';
+            return `${sign}${currency} ${Math.abs(amount).toLocaleString()}`;
+        }
+
+        function calculateCategoryTotals(items) {
+            const totals = {};
+            items.forEach(item => {
+                if (item.month === currentMonth) {
+                    totals[item.category] = (totals[item.category] || 0) + item.amount;
+                }
+            });
+            return totals;
+        }
+
+        function displayCategoryTotals(totals, elementId, currency) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = Object.entries(totals).map(([cat, amt]) => {
+                const converted = convertAmount(amt, getCurrency(), currency);
+                return `${cat}: ${formatAmount(converted, currency)}`;
+            }).join(' | ');
+        }
+
+        function updateUI() {
+            const incomeList = document.getElementById('incomeList');
+            const expenseList = document.getElementById('expenseList');
+            const incomeTotalEl = document.getElementById('incomeTotal');
+            const expenseTotalEl = document.getElementById('expenseTotal');
+            const netTotalEl = document.getElementById('netTotal');
+            const netCard = netTotalEl.parentElement;
+            
+            incomeList.innerHTML = '';
+            expenseList.innerHTML = '';
+            let incomeSum = 0, expenseSum = 0;
+            const activeCurrency = getCurrency();
+            
+            incomes.forEach(inc => {
+                if (inc.month === currentMonth) {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item d-flex justify-content-between';
+                    li.innerHTML = `<span>${inc.description} (${inc.category}): ${formatAmount(inc.amount, inc.currency)}</span>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteIncome('${inc.id}')">Hapus</button>`;
+                    incomeList.appendChild(li);
+                    incomeSum += convertAmount(inc.amount, inc.currency, activeCurrency);
+                }
+            });
+            
+            expenses.forEach(exp => {
+                if (exp.month === currentMonth) {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item d-flex justify-content-between';
+                    li.innerHTML = `<span>${exp.description} (${exp.category}): ${formatAmount(exp.amount, exp.currency)}</span>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteExpense('${exp.id}')">Hapus</button>`;
+                    expenseList.appendChild(li);
+                    expenseSum += convertAmount(exp.amount, exp.currency, activeCurrency);
+                }
+            });
+
+            incomeTotalEl.textContent = formatAmount(incomeSum, activeCurrency);
+            expenseTotalEl.textContent = formatAmount(expenseSum, activeCurrency);
+            const net = incomeSum - expenseSum;
+            netTotalEl.textContent = formatAmount(net, activeCurrency);
+            netCard.classList.toggle('negative', net < 0);
+
+            displayCategoryTotals(calculateCategoryTotals(incomes), 'incomeCategoryTotal', activeCurrency);
+            displayCategoryTotals(calculateCategoryTotals(expenses), 'expenseCategoryTotal', activeCurrency);
+
+            localStorage.setItem('incomes', JSON.stringify(incomes));
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+        }
+
+        document.getElementById('incomeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const desc = document.getElementById('incomeDesc').value;
+            const amt = parseInt(document.getElementById('incomeAmount').value);
+            const cat = document.getElementById('incomeCategory').value;
+            const curr = getCurrency();
+            incomes.push({ id: generateID(), description: desc, amount: amt, category: cat, currency: curr, month: currentMonth });
+            updateUI();
+            this.reset();
+        });
+
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const desc = document.getElementById('expenseDesc').value;
+            const amt = parseInt(document.getElementById('expenseAmount').value);
+            const cat = document.getElementById('expenseCategory').value;
+            const curr = getCurrency();
+            expenses.push({ id: generateID(), description: desc, amount: amt, category: cat, currency: curr, month: currentMonth });
+            updateUI();
+            this.reset();
+        });
+
+        document.querySelectorAll('input[name="currency"]').forEach(radio => {
+            radio.addEventListener('change', updateUI);
+        });
+
+        function deleteIncome(id) {
+            incomes = incomes.filter(inc => inc.id !== id);
+            updateUI();
+        }
+
+        function deleteExpense(id) {
+            expenses = expenses.filter(exp => exp.id !== id);
+            updateUI();
+        }
+
+        function resetBudget() {
+            if (confirm('Yakin reset bulan ini?')) {
+                incomes = incomes.filter(inc => inc.month !== currentMonth);
+                expenses = expenses.filter(exp => exp.month !== currentMonth);
+                updateUI();
+            }
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
